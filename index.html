@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generador QR de Archivos</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 350px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #qr {
+            margin-top: 20px;
+            width: 200px;
+        }
+
+        a {
+            display: block;
+            margin-top: 10px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Subir Word o Excel</h2>
+    <input type="file" id="fileInput" accept=".doc,.docx,.xls,.xlsx">
+    <br>
+    <button onclick="uploadFile()">Generar QR</button>
+    <div id="link"></div>
+    <img id="qr">
+</div>
+
+<script>
+async function uploadFile() {
+    const file = document.getElementById("fileInput").files[0];
+    if (!file) {
+        alert("Selecciona un archivo Word o Excel");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch("/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    // Mostrar QR
+    document.getElementById("qr").src = data.qr;
+
+    // Mostrar link al archivo
+    document.getElementById("link").innerHTML = `<a href="${data.url}" target="_blank">Abrir archivo</a>`;
+}
+</script>
+
+</body>
+</html>
